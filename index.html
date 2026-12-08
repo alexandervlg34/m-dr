@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Driver</title>
+    <style>
+        html, body, #canvas {
+            width: 100%;
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+            background: #242424;
+        }
+        #canvas { display: block; }
+        #status {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            color: white;
+            font: 1rem system-ui, sans-serif;
+            pointer-events: none;
+        }
+        #status[hidden] { display: none; }
+    </style>
+</head>
+<body>
+    <canvas id="canvas" tabindex="-1"></canvas>
+    <div id="status" role="status">0%</div>
+    <script src="vk-bridge.min.js"></script>
+    <script src="driver-vk.js"></script>
+    <script src="Build/813700ccfaf64a0a3c57e3aa3166490b.loader.js"></script>
+    <script>
+        const canvas = document.getElementById("canvas");
+        const statusLabel = document.getElementById("status");
+        const requestedLanguage = (window.driverVk?.language || navigator.language || "en")
+            .toLowerCase().split(/[-_]/, 1)[0];
+        const language = new Map([
+            ["ru", "ru"], ["russian", "ru"],
+            ["tr", "tr"], ["turkish", "tr"]
+        ]).get(requestedLanguage) ?? "en";
+        document.documentElement.lang = language;
+
+        const loadErrors = {
+            ru: "Не удалось загрузить игру",
+            en: "The game failed to load",
+            tr: "Oyun yüklenemedi"
+        };
+        const config = {
+            dataUrl: "Build/f859236d36e56c22ad36b42d81fdf5ec.data.unityweb",
+            frameworkUrl: "Build/cb3ce6ac072359afafca720bac30800f.framework.js.unityweb",
+            codeUrl: "Build/27994d51638db08b2bb359b6bbe5c925.wasm.unityweb",
+            matchWebGLToCanvasSize: true,
+            streamingAssetsUrl: "StreamingAssets",
+            companyName: "DefaultCompany",
+            productName: "Driver",
+            productVersion: "1.0"
+        };
+
+        function showLoadError(error) {
+            statusLabel.textContent = loadErrors[language];
+            console.error(error);
+        }
+
+        canvas.addEventListener("pointerdown", () => canvas.focus());
+        if (typeof createUnityInstance === "function") {
+            createUnityInstance(canvas, config, (progress) => {
+                statusLabel.textContent = `${Math.floor(progress * 100)}%`;
+            }).then(() => {
+                statusLabel.hidden = true;
+            }).catch(showLoadError);
+        } else {
+            showLoadError(new Error("Unity loader unavailable"));
+        }
+    </script>
+</body>
+</html>

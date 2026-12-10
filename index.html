@@ -34,11 +34,12 @@
     <script>
         const canvas = document.getElementById("canvas");
         const statusLabel = document.getElementById("status");
+        const turkishLocalizationEnabled = false;
         const requestedLanguage = (window.driverVk?.language || navigator.language || "en")
             .toLowerCase().split(/[-_]/, 1)[0];
         const language = new Map([
             ["ru", "ru"], ["russian", "ru"],
-            ["tr", "tr"], ["turkish", "tr"]
+            ...(turkishLocalizationEnabled ? [["tr", "tr"], ["turkish", "tr"]] : [])
         ]).get(requestedLanguage) ?? "en";
         document.documentElement.lang = language;
 
@@ -48,9 +49,9 @@
             tr: "Oyun yüklenemedi"
         };
         const config = {
-            dataUrl: "Build/254138383ef844b252a0206e30545c1c.data.unityweb",
-            frameworkUrl: "Build/3506e8e886203c20a32227e9f9be068e.framework.js.unityweb",
-            codeUrl: "Build/42e52b2e931fbef662af568e80be586d.wasm.unityweb",
+            dataUrl: "Build/a7cd487db45c09417a86e9b9e27d3b55.data.unityweb",
+            frameworkUrl: "Build/217ff6eb203f08bb9a8a8ae407d016b0.framework.js.unityweb",
+            codeUrl: "Build/9b81cf39ab8169f769eddd8f06b815b7.wasm.unityweb",
             matchWebGLToCanvasSize: true,
             streamingAssetsUrl: "StreamingAssets",
             companyName: "DefaultCompany",
